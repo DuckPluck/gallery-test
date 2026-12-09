@@ -459,10 +459,12 @@ document.addEventListener('keydown', event => {
   announce('Выбор отменён.');
 });
 
-const anchors = [
-  [.34, .34, -5], [.66, .35, 4],
-  [.34, .65, -4], [.66, .66, 5],
-];
+const anchors = {
+  5: [[.23, .32, -5], [.76, .33, 4], [.50, .50, -2], [.24, .68, -4], [.77, .69, 5]],
+  6: [[.20, .31, -5], [.51, .29, 3], [.80, .34, 5], [.20, .67, -4], [.50, .69, -1], [.81, .66, 5]],
+  7: [[.20, .24, -5], [.51, .22, 3], [.80, .27, 5], [.34, .48, -3], [.68, .51, 4], [.29, .74, -4], [.71, .73, 5]],
+  8: [[.20, .24, -5], [.51, .22, 3], [.80, .27, 5], [.34, .48, -3], [.68, .51, 4], [.20, .74, -4], [.50, .76, -1], [.81, .73, 5]],
+};
 
 function measurePile(pile) {
   pile.rect = pile.element.getBoundingClientRect();
@@ -470,10 +472,12 @@ function measurePile(pile) {
   pile.height = pile.rect.height;
   const width = parseFloat(getComputedStyle(pile.cards[0].card).width);
   pile.cards.forEach((card, index) => {
+    const [x, y, angle] = anchors[pile.cards.length][index];
     card.width = width;
     card.height = width * 4 / 3;
-    card.x = pile.width * anchors[index][0];
-    card.y = pile.height * anchors[index][1];
+    card.x = pile.width * x;
+    card.y = pile.height * y;
+    card.angle = angle;
     card.current = null;
   });
   updatePile(pile);
@@ -507,7 +511,7 @@ function updatePile(pile) {
     if (isActive) { x = focusX; y = focusY; }
     x = clamp(x, card.width * cardScale / 2 + 6, pile.width - card.width * cardScale / 2 - 6);
     y = clamp(y, card.height * cardScale / 2 + 6, pile.height - card.height * cardScale / 2 - 6);
-    card.target = [x - card.width / 2, y - card.height / 2, cardScale, isActive ? 0 : anchors[index][2]];
+    card.target = [x - card.width / 2, y - card.height / 2, cardScale, isActive ? 0 : card.angle];
     card.card.dataset.active = String(isActive);
     card.card.style.zIndex = isActive ? '20' : String(index + 1);
     card.button.setAttribute('aria-pressed', String(isActive));
