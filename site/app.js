@@ -129,7 +129,7 @@ for (const [groupIndex, group] of groups.entries()) {
   const section = document.createElement('section');
   section.className = 'group';
   section.setAttribute('aria-labelledby', `${group.id}-title`);
-  section.innerHTML = `<div class="group-heading"><h2 id="${group.id}-title">Группа<span class="optional-label"> ${group.number}</span></h2><span class="group-count">${group.videos.length} видео</span></div><div class="pile" data-group="${groupIndex}"></div><button class="slot" data-slot="${groupIndex}" type="button" aria-describedby="${group.id}-title" aria-pressed="false"><span class="slot-copy"><span class="slot-caption">Ваш выбор</span><span class="slot-answer">Перенесите эмоцию</span></span><span class="slot-sign" aria-hidden="true">+</span></button>`;
+  section.innerHTML = `<div class="group-heading"><h2 id="${group.id}-title">Группа<span class="optional-label"> ${group.number}</span></h2><span class="group-count">${group.videos.length} видео</span></div><div class="pile" data-group="${groupIndex}"></div><button class="slot" data-slot="${groupIndex}" type="button" aria-describedby="${group.id}-title" aria-pressed="false"><span class="slot-copy"><span class="slot-caption">Ваш выбор</span><span class="slot-answer">Перенесите переживание</span></span><span class="slot-sign" aria-hidden="true">+</span></button>`;
   $('#gallery').append(section);
   const pile = section.querySelector('.pile');
   const state = { element: pile, cards: [], hover: null, pinned: null, focused: null, intensity: 1, width: 0, height: 0, frame: 0, lastTime: 0 };
@@ -319,7 +319,7 @@ for (const emotion of emotions) {
 function renderAnswers() {
   document.querySelectorAll('[data-slot]').forEach((button, index) => {
     const emotion = slots[index];
-    button.querySelector('.slot-answer').textContent = emotion ? label(emotion) : 'Перенесите эмоцию';
+    button.querySelector('.slot-answer').textContent = emotion ? label(emotion) : 'Перенесите переживание';
     const sign = emotion ? 'M5 15 15 5M5 5h10v10' : 'M10 4v12M4 10h12';
     button.querySelector('.slot-sign').innerHTML = `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="${sign}"/></svg>`;
     button.classList.toggle('assigned', Boolean(emotion));
