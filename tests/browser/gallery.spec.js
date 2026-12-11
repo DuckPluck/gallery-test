@@ -15,6 +15,21 @@ test.beforeEach(async ({ page }) => {
 
 test.afterEach(async ({ page }) => { expect(page.runtimeErrors).toEqual([]); });
 
+test('group numbers follow their videos when positions are shuffled', async ({ page }) => {
+  await page.addInitScript(() => {
+    Math.random = () => Number(new URL(location.href).searchParams.get('random'));
+  });
+  await page.goto('/?random=0.99', { waitUntil: 'domcontentloaded' });
+  const headings = page.locator('.group h2');
+  await expect(headings).toHaveText(['Группа 01', 'Группа 02', 'Группа 03', 'Группа 04']);
+  await page.goto('/?random=0', { waitUntil: 'domcontentloaded' });
+  await expect(headings).toHaveText(['Группа 02', 'Группа 03', 'Группа 04', 'Группа 01']);
+  for (const [number, filename] of [['01', '2_fg_1'], ['02', '1_fg_4'], ['03', '24_fg_4'], ['04', '26_dg_2']]) {
+    const group = page.getByRole('region', { name: `Группа ${number}`, exact: true });
+    await expect(group.getByText(filename, { exact: true })).toBeVisible();
+  }
+});
+
 test('selection, replacement, swapping, completion and reset', async ({ page }) => {
   const slots = page.locator('.slot');
   await page.locator('.emotion[data-emotion="fear"]').click();
