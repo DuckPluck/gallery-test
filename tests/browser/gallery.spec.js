@@ -297,12 +297,13 @@ test('media loads as silent looping video and errors offer retry', async ({ page
     await broken.goto(`http://127.0.0.1:${proxy.address().port}`, { waitUntil: 'domcontentloaded' });
     await broken.bringToFront();
     expect(await broken.evaluate(() => document.hidden)).toBe(false);
-    const retry = broken.locator('#clip-1-1 .clip-retry');
+    const card = broken.locator('#clip-1-1');
+    const retry = card.locator('.clip-retry');
     await expect(retry).toBeVisible();
     unavailable = false;
-    await broken.locator('#clip-1-1 .clip-preview').focus();
+    await card.locator('.clip-preview').focus();
     await retry.click();
-    await expect.poll(() => broken.locator('video').first().evaluate(node => node.readyState), { timeout: 20000 }).toBeGreaterThanOrEqual(2);
+    await expect.poll(() => card.locator('video').evaluate(node => node.readyState), { timeout: 20000 }).toBeGreaterThanOrEqual(2);
   } finally {
     await context.close();
     await browser.close();
