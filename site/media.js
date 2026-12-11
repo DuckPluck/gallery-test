@@ -41,8 +41,7 @@ function shuffle(items) {
   return shuffled;
 }
 
-const number = index => String(index + 1).padStart(2, '0');
-const media = name => ({ src: `./pedfe/${name}.mp4`, poster: `./pedfe/${name}.jpg` });
+const media = name => ({ name, src: `./pedfe/${name}.mp4`, poster: `./pedfe/${name}.jpg` });
 
 export const groups = shuffle(Object.entries(catalog)).map(([groupNumber, videos]) => ({
   id: `group-${groupNumber}`,
@@ -53,12 +52,12 @@ export const groups = shuffle(Object.entries(catalog)).map(([groupNumber, videos
       ...media(main),
       id,
       phase: index / videos.length,
-      label: `Видео ${number(index)}, группа ${groupNumber.padStart(2, '0')}`,
+      label: `${main}, группа ${groupNumber.padStart(2, '0')}`,
       related: shuffle(related).map((name, relatedIndex) => ({
         ...media(name),
         id: `${id}-related-${relatedIndex + 1}`,
         phase: relatedIndex / related.length,
-        label: `Связанное видео ${number(relatedIndex)}`,
+        label: name,
       })),
     };
   }),

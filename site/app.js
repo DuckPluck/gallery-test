@@ -11,7 +11,7 @@ const announce = message => { announcer.textContent = message; };
 let slots = emptySlots();
 let selected = null;
 let paused = reduced.matches;
-let showNumbers = false;
+let showLabels = false;
 let drag = null;
 let suppressClick = false;
 const players = [];
@@ -25,7 +25,7 @@ relatedPanel.id = 'related-videos';
 relatedPanel.className = 'related-popover';
 relatedPanel.hidden = true;
 relatedPanel.setAttribute('aria-labelledby', 'related-title');
-relatedPanel.innerHTML = '<header class="related-heading"><div><h2 id="related-title">Связанные видео</h2><p class="related-caption"><span class="number-label"></span><span class="related-count"></span></p></div><button class="related-close quiet-button" type="button" aria-label="Закрыть связанные видео"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg></button></header><div class="related-grid"></div>';
+relatedPanel.innerHTML = '<header class="related-heading"><div><h2 id="related-title">Связанные видео</h2><p class="related-caption"><span class="optional-label"></span><span class="related-count"></span></p></div><button class="related-close quiet-button" type="button" aria-label="Закрыть связанные видео"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg></button></header><div class="related-grid"></div>';
 document.body.append(relatedPanel);
 relatedPanel.querySelector('.related-close').addEventListener('click', () => closeRelated(true));
 relatedPanel.addEventListener('focusin', () => related.animation?.finish());
@@ -34,27 +34,29 @@ const playIcon = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" str
 const retryIcon = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M16 6a7 7 0 1 0 1 7M16 2v5h-5"/></svg>';
 
 function updateCardLabels(player) {
-  const name = showNumbers ? `${player.clip.label}. ${player.actionLabel}` : player.actionLabel;
+  const name = showLabels ? `${player.clip.label}. ${player.actionLabel}` : player.actionLabel;
   player.button.setAttribute('aria-label', name);
   if (player.problem) {
     const action = player.problem === 'error' ? 'Повторить загрузку' : 'Запустить';
-    player.retry.setAttribute('aria-label', showNumbers ? `${action}: ${player.clip.label}` : `${action} видео`);
+    player.retry.setAttribute('aria-label', showLabels ? `${action}: ${player.clip.label}` : `${action} видео`);
   }
 }
 
-function createVideoCard(clip, index, isRelated = false) {
+function createVideoCard(clip, isRelated = false) {
   const card = document.createElement('div');
   card.className = isRelated ? 'related-clip' : 'clip';
   card.id = clip.id;
   card.dataset.active = 'false';
-  card.innerHTML = `<button class="clip-preview" type="button" aria-pressed="false"><video muted loop playsinline preload="metadata" poster="${clip.poster}" aria-hidden="true"></video><span class="clip-index number-label" aria-hidden="true">${String(index + 1).padStart(2, '0')}</span></button><button class="clip-retry" type="button" hidden></button>`;
+  card.innerHTML = `<button class="clip-preview" type="button" aria-pressed="false"><video muted loop playsinline preload="metadata" poster="${clip.poster}" aria-hidden="true"></video><span class="clip-label optional-label" aria-hidden="true"></span></button><button class="clip-retry" type="button" hidden></button>`;
   const button = card.querySelector('.clip-preview');
+  const badge = card.querySelector('.clip-label');
   const video = card.querySelector('video');
   const retry = card.querySelector('.clip-retry');
   video.muted = true;
   const actionLabel = isRelated ? 'Увеличить связанное видео' : 'Открыть связанные видео';
-  const player = { button, actionLabel, video, retry, clip, visible: false, loaded: false, problem: null, attempts: 0, phaseApplied: false, startReady: clip.phase === 0, startTimer: null, pending: null };
+  const player = { button, badge, actionLabel, video, retry, clip, visible: false, loaded: false, problem: null, attempts: 0, phaseApplied: false, startReady: clip.phase === 0, startTimer: null, pending: null };
   players.push(player);
+  badge.textContent = clip.name;
   updateCardLabels(player);
 
   const setProblem = problem => {
@@ -127,14 +129,14 @@ for (const [groupIndex, group] of groups.entries()) {
   const section = document.createElement('section');
   section.className = 'group';
   section.setAttribute('aria-labelledby', `${group.id}-title`);
-  section.innerHTML = `<div class="group-heading"><h2 id="${group.id}-title">Группа<span class="number-label"> ${group.number}</span></h2><span class="group-count">${group.videos.length} видео</span></div><div class="pile" data-group="${groupIndex}"></div><button class="slot" data-slot="${groupIndex}" type="button" aria-describedby="${group.id}-title" aria-pressed="false"><span class="slot-copy"><span class="slot-caption">Ваш выбор</span><span class="slot-answer">Перенесите эмоцию</span></span><span class="slot-sign" aria-hidden="true">+</span></button>`;
+  section.innerHTML = `<div class="group-heading"><h2 id="${group.id}-title">Группа<span class="optional-label"> ${group.number}</span></h2><span class="group-count">${group.videos.length} видео</span></div><div class="pile" data-group="${groupIndex}"></div><button class="slot" data-slot="${groupIndex}" type="button" aria-describedby="${group.id}-title" aria-pressed="false"><span class="slot-copy"><span class="slot-caption">Ваш выбор</span><span class="slot-answer">Перенесите эмоцию</span></span><span class="slot-sign" aria-hidden="true">+</span></button>`;
   $('#gallery').append(section);
   const pile = section.querySelector('.pile');
   const state = { element: pile, cards: [], hover: null, pinned: null, focused: null, intensity: 1, width: 0, height: 0, frame: 0, lastTime: 0 };
   piles.push(state);
 
   for (const [index, clip] of group.videos.entries()) {
-    const { card, button, retry } = createVideoCard(clip, index);
+    const { card, button, retry } = createVideoCard(clip);
     pile.append(card);
     button.setAttribute('aria-expanded', 'false');
     button.setAttribute('aria-controls', 'related-videos');
@@ -203,13 +205,13 @@ function openRelated(pile, index, focusFirst = false) {
     related.owner = pile;
     related.index = index;
     source.button.setAttribute('aria-expanded', 'true');
-    relatedPanel.querySelector('.related-caption .number-label').textContent = `${source.clip.label} · `;
+    relatedPanel.querySelector('.related-caption .optional-label').textContent = `${source.clip.label} · `;
     relatedPanel.querySelector('.related-count').textContent = `${source.clip.related.length} видео`;
     for (const [childIndex, clip] of source.clip.related.entries()) {
       // Reuse the players when switching between source clips.
       let child = related.cards[childIndex];
       if (!child) {
-        child = createVideoCard(clip, childIndex, true);
+        child = createVideoCard(clip, true);
         related.cards.push(child);
         child.button.addEventListener('click', () => {
           const active = child.button.getAttribute('aria-pressed') !== 'true';
@@ -231,6 +233,7 @@ function openRelated(pile, index, focusFirst = false) {
         player.setProblem(null);
       } else if (player.loaded) player.startReady = true;
       player.clip = clip;
+      player.badge.textContent = clip.name;
       child.card.id = clip.id;
       child.card.dataset.active = 'false';
       updateCardLabels(player);
@@ -330,7 +333,7 @@ function renderAnswers() {
     button.setAttribute('aria-pressed', String(selected === button.dataset.emotion));
     const location = button.nextElementSibling;
     location.hidden = index === -1;
-    location.textContent = index === -1 || !showNumbers ? label(button.dataset.emotion) : `${label(button.dataset.emotion)} · группа ${groups[index].number}`;
+    location.textContent = index === -1 || !showLabels ? label(button.dataset.emotion) : `${label(button.dataset.emotion)} · группа ${groups[index].number}`;
   });
   const filled = slots.filter(Boolean).length;
   $('#progress').textContent = filled === 4 ? 'Все варианты распределены' : `Распределено ${filled} из 4`;
@@ -349,7 +352,7 @@ function assign(emotion, index) {
   slots = placeEmotion(slots, emotion, index);
   selected = null;
   renderAnswers();
-  announce(showNumbers ? `${label(emotion)}: группа ${groups[index].number}.` : `${label(emotion)}: ответ выбран.`);
+  announce(showLabels ? `${label(emotion)}: группа ${groups[index].number}.` : `${label(emotion)}: ответ выбран.`);
   document.querySelector(`[data-slot="${index}"]`).focus({ preventScroll: true });
 }
 
@@ -378,9 +381,9 @@ $('#reset').addEventListener('click', () => {
   announce('Ответы сброшены. Можно начать заново.');
 });
 
-$('#toggle-numbers').addEventListener('click', ({ currentTarget }) => {
-  showNumbers = document.documentElement.classList.toggle('show-numbers');
-  currentTarget.textContent = showNumbers ? 'Скрыть номера' : 'Показать номера';
+$('#toggle-labels').addEventListener('click', ({ currentTarget }) => {
+  showLabels = document.documentElement.classList.toggle('show-labels');
+  currentTarget.textContent = showLabels ? 'Скрыть подписи' : 'Показать подписи';
   players.forEach(updateCardLabels);
   renderAnswers();
   positionRelated();

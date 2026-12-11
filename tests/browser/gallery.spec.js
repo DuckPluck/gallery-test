@@ -15,35 +15,37 @@ test.beforeEach(async ({ page }) => {
 
 test.afterEach(async ({ page }) => { expect(page.runtimeErrors).toEqual([]); });
 
-test('number toggle shows stable group numbers and numeric video labels', async ({ page }) => {
+test('label toggle shows stable group numbers and video filenames', async ({ page }) => {
   await page.addInitScript(() => {
     Math.random = () => Number(new URL(location.href).searchParams.get('random'));
   });
   await page.goto('/?random=0.99', { waitUntil: 'domcontentloaded' });
   const headings = page.locator('.group h2');
-  const toggleNumbers = page.locator('#toggle-numbers');
+  const toggleLabels = page.locator('#toggle-labels');
   await expect(headings).toHaveText(Array(4).fill('Группа'), { useInnerText: true });
-  await expect(page.locator('.clip-index:visible')).toHaveCount(0);
-  await expect(toggleNumbers).toHaveText('Показать номера');
-  await toggleNumbers.click();
+  await expect(page.locator('.clip-label:visible')).toHaveCount(0);
+  await expect(toggleLabels).toHaveText('Показать подписи');
+  await toggleLabels.click();
   await expect(headings).toHaveText(['Группа 01', 'Группа 02', 'Группа 03', 'Группа 04'], { useInnerText: true });
   await page.goto('/?random=0', { waitUntil: 'domcontentloaded' });
-  await expect(page.locator('.clip-index:visible')).toHaveCount(0);
-  await toggleNumbers.click();
+  await expect(page.locator('.clip-label:visible')).toHaveCount(0);
+  await toggleLabels.click();
   await expect(headings).toHaveText(['Группа 02', 'Группа 03', 'Группа 04', 'Группа 01'], { useInnerText: true });
   for (const [number, filename, count] of [['01', '47_fg_1', 8], ['02', '1_fg_4', 4], ['03', '51_fg_1', 5], ['04', '26_dg_2', 5]]) {
     const group = page.getByRole('region', { name: `Группа ${number}`, exact: true });
     await expect(clipByFile(group, filename)).toBeVisible();
-    await expect(group.locator('.clip-index:visible')).toHaveText(Array.from({ length: count }, (_, index) => `0${index + 1}`));
+    const filenames = await group.locator('video').evaluateAll(videos => videos.map(video => video.getAttribute('poster').split('/').pop().replace(/\.jpg$/, '')));
+    expect(filenames).toHaveLength(count);
+    await expect(group.locator('.clip-label:visible')).toHaveText(filenames);
   }
   await expect(page.locator('.clip video[poster]:is([poster*="/23_"], [poster*="/54_"], [poster*="/2_"], [poster*="/4_"])')).toHaveCount(0);
   await page.locator('.emotion[data-emotion="fear"]').click();
   await page.locator('.slot').first().click();
   await expect(page.locator('.emotion-location:visible')).toHaveText('Страх · группа 02');
-  await expect(toggleNumbers).toHaveText('Скрыть номера');
-  await toggleNumbers.click();
+  await expect(toggleLabels).toHaveText('Скрыть подписи');
+  await toggleLabels.click();
   await expect(headings).toHaveText(Array(4).fill('Группа'), { useInnerText: true });
-  await expect(page.locator('.clip-index:visible')).toHaveCount(0);
+  await expect(page.locator('.clip-label:visible')).toHaveCount(0);
   await expect(page.locator('.emotion-location:visible')).toHaveText('Страх');
 });
 
@@ -218,7 +220,7 @@ test('each original clip reveals its own related group without moving slots', as
 
 test('hover only enlarges while clicks open, switch and dismiss related groups', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 844 });
-  await page.locator('#toggle-numbers').click();
+  await page.locator('#toggle-labels').click();
   const source = page.locator('#clip-1-2 .clip-preview');
   const panel = page.locator('#related-videos');
   await source.hover();
@@ -231,13 +233,16 @@ test('hover only enlarges while clicks open, switch and dismiss related groups',
   await page.waitForTimeout(350);
   await expect(page.locator('#clip-1-1')).toHaveAttribute('data-active', 'true');
   await expect(panel).toBeVisible();
-  await expect(panel.locator('.related-caption')).toContainText('Видео 02');
+  const sourceName = await source.locator('.clip-label').textContent();
+  await expect(panel.locator('.related-caption')).toContainText(sourceName);
   await expect(page.locator('#related-videos:visible')).toHaveCount(1);
   await page.mouse.move(5, 5);
   await expect(panel).toBeVisible();
   const other = page.locator('#clip-4-2 .clip-preview');
   await other.click();
   await expect(panel.locator('.related-caption')).toContainText('группа 04');
+  const relatedNames = await panel.locator('video').evaluateAll(videos => videos.map(video => video.getAttribute('poster').split('/').pop().replace(/\.jpg$/, '')));
+  await expect(panel.locator('.clip-label:visible')).toHaveText(relatedNames);
   await expect(source).toHaveAttribute('aria-expanded', 'false');
   await other.click();
   await expect(panel).toBeHidden();
@@ -262,7 +267,7 @@ test('related groups stay inside the mobile viewport and respect video pause', a
     const panel = page.locator('#related-videos');
     await expect(panel).toBeVisible();
     await expect(panel.locator('.related-clip')).toHaveCount(5);
-    await expect(panel.locator('.number-label:visible')).toHaveCount(0);
+    await expect(panel.locator('.optional-label:visible')).toHaveCount(0);
     const box = await panel.boundingBox();
     const tray = await page.locator('.answer-tray').boundingBox();
     expect(box.x).toBeGreaterThanOrEqual(0);
