@@ -68,16 +68,17 @@ test('pointer drag, outside release, Escape and interruption', async ({ page }) 
 });
 
 test('proximity grows a card and moves neighbours without moving the slot', async ({ page }) => {
-  const slot = page.locator('.slot').first();
+  const group = page.locator('.group').filter({ has: page.locator('.clip:nth-child(8)') });
+  const slot = group.locator('.slot');
   const before = await slot.boundingBox();
-  const card = page.locator('#clip-1-2');
+  const card = group.locator('.clip').nth(1);
   const box = await card.boundingBox();
-  const neighbour = page.locator('#clip-1-1');
+  const neighbour = group.locator('.clip').first();
   const initial = await neighbour.getAttribute('style');
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await expect(card).toHaveAttribute('data-active', 'true');
   await expect.poll(async () => (await card.boundingBox()).width).toBeGreaterThan(box.width * 1.5);
-  expect(await neighbour.getAttribute('style')).not.toBe(initial);
+  await expect.poll(() => neighbour.getAttribute('style')).not.toBe(initial);
   expect((await slot.boundingBox()).y).toBe(before.y);
   await page.mouse.move(5, 5);
   await expect(card).toHaveAttribute('data-active', 'false');

@@ -39,6 +39,11 @@ function createVideoCard(clip, index, isRelated = false) {
   card.dataset.active = 'false';
   card.innerHTML = `<button class="clip-preview" type="button" aria-label="${clip.label}. ${isRelated ? 'Увеличить' : 'Связанные видео'}" aria-pressed="false"><video muted loop playsinline preload="metadata" poster="${clip.poster}" aria-hidden="true"></video><span class="clip-index" aria-hidden="true">${String(index + 1).padStart(2, '0')}</span></button><button class="clip-retry" type="button" hidden></button>`;
   const button = card.querySelector('.clip-preview');
+  if (!isRelated) {
+    const filename = clip.src.split('/').at(-1).replace(/\.mp4$/, '');
+    button.querySelector('.clip-index').textContent = filename;
+    button.setAttribute('aria-label', `${clip.label}. ${filename}. Связанные видео`);
+  }
   const video = card.querySelector('video');
   const retry = card.querySelector('.clip-retry');
   video.muted = true;
