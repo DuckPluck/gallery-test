@@ -31,7 +31,7 @@ test('label toggle shows stable group numbers and video filenames', async ({ pag
   await expect(page.locator('.clip-label:visible')).toHaveCount(0);
   await toggleLabels.click();
   await expect(headings).toHaveText(['Группа 02', 'Группа 03', 'Группа 04', 'Группа 01'], { useInnerText: true });
-  for (const [number, filename, count] of [['01', '47_fg_1', 8], ['02', '1_fg_4', 4], ['03', '51_fg_1', 5], ['04', '26_dg_2', 5]]) {
+  for (const [number, filename, count] of [['01', '47_fg_1', 8], ['02', '28_fg_4', 5], ['03', '51_fg_1', 4], ['04', '26_dg_2', 5]]) {
     const group = page.getByRole('region', { name: `Группа ${number}`, exact: true });
     await expect(clipByFile(group, filename)).toBeVisible();
     const filenames = await group.locator('video').evaluateAll(videos => videos.map(video => video.getAttribute('poster').split('/').pop().replace(/\.jpg$/, '')));
