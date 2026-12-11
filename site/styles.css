@@ -95,6 +95,9 @@ main { padding-block-end: var(--tray-clearance); }
   main { padding-block-end: var(--space-10); }
   .demo-note { margin-block: var(--space-6); }
 }
-@media (min-width: 75em) { .gallery { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-6); } }
+@media (min-width: 75em) {
+  .lead { max-inline-size: none; }
+  .gallery { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-6); }
+}
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; } }
 @media (forced-colors: active) { .clip-preview, .emotion, .slot { border: var(--border-width) solid ButtonText; } .slot.drop-target, [aria-pressed="true"] { outline: var(--focus-width) solid Highlight; } }
