@@ -219,7 +219,10 @@ test('each original clip reveals its own related group without moving slots', as
 });
 
 test('hover only enlarges while clicks open, switch and dismiss related groups', async ({ page }) => {
+  // Keep group 01 on the left so its popover opens away from the first card.
+  await page.addInitScript(() => { Math.random = () => 0.99; });
   await page.setViewportSize({ width: 1280, height: 844 });
+  await page.reload({ waitUntil: 'domcontentloaded' });
   await page.locator('#toggle-labels').click();
   const source = page.locator('#clip-1-2 .clip-preview');
   const panel = page.locator('#related-videos');
